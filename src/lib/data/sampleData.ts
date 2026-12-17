@@ -138,7 +138,7 @@ export const INITIAL_FINANCIAL_RELATIONSHIPS: FinancialRelationship[] = [
     status: 'VERIFIED',
     notes: 'Holds Indian bluechip equity holdings.',
     requiredDocuments: [
-      'Transmission Request Form (Form T2/T3)',
+      'Transmission Request Form (depository transmission form)',
       'Client Master Report (CMR) of Nominee',
       'Attested Death Certificate',
       'Pan Card & Aadhaar of Nominee',
@@ -405,10 +405,10 @@ export const INITIAL_CASE: AfterCareCase = {
       priority: 'CLAIMS_TRANSFERS',
       urgencyDays: 20,
       legalStatus: 'SEBI Circular SEBI/HO/MIRSD/RTAMB/CIR/P/2022/65',
-      technicalDetails: 'Portfolio worth ₹8,75,000. CDSL Nominee: Rohit Sharma. Requires submission of Form T2/T3 with Client Master Report (CMR) of nominee Zerodha account.',
-      familyExplanation: 'Rohit is listed as the nominee for the Zerodha stock portfolio (₹8.75 Lakhs). The shares will be moved directly into Rohit’s own demat account once Form T3 is submitted.',
+      technicalDetails: 'Portfolio worth ₹8,75,000. CDSL Nominee: Rohit Sharma. Requires submission of depository transmission form with Client Master Report (CMR) of nominee Zerodha account.',
+      familyExplanation: 'Rohit is listed as the nominee for the Zerodha stock portfolio (₹8.75 Lakhs). The shares will be moved directly into Rohit’s own demat account if the depository approves transmission.',
       requiredDocuments: [
-        'Form T3 (Transmission Request Form for Nominee)',
+        'Depository transmission request for nominee',
         'Client Master Report (CMR) of Nominee’s Demat Account',
         'Notarized Copy of Death Certificate',
         'PAN Card copy of Nominee',

@@ -1,0 +1,39 @@
+import { WorkflowAction } from '../../lib/types';
+
+type Route = [string,string,string,string,string];
+const routes: Record<string,Route> = {
+  rel_lic_jeevan_anand: ['Notify the servicing branch and ask which claimant statement applies.','Policy bond, claimant statement (check Form 3783), bank proof, medical records if requested','If the bond is missing, request the branch’s replacement procedure. Track the written claim decision.','LIC forms','https://web.licindia.in/web/guest/download-forms'],
+  rel_icici_pru_term: ['Register a death claim with the insurer and record its reference.','Policy number, claimant statement, payout details, hospital records and accident reports where relevant','Ask for any missing medical evidence in writing and obtain the final decision.','ICICI Prudential forms','https://www.iciciprulife.com/services/download-centre.html'],
+  rel_hdfc_homeloan: ['Ask the lender for the next EMI date, balance and any linked credit life policy.','Loan agreement, repayment schedule, co-borrower details, insurance certificate','Confirm payment arrangements in writing while the insurer reviews cover. Reconcile any payout against the remaining loan.','HDFC home loan support','https://homeloans.hdfc.bank.in/helpline'],
+  rel_sbi_savings: ['Ask the branch to verify the recorded nominee and any joint holder.','Passbook or statement, applicable deposit claim form, payout account proof','If names differ, ask for accepted correction evidence. Retain the settlement statement.','SBI deposit claim forms (PDF)','https://sbi.bank.in/documents/16012/22770835/18122025_Revised%2BDeceased%2BClaim%2BForms%2Bfor%2BDeposits%2Band%2BSafe%2BDeposit%2BLockers.pdf/719e7408-ed57-a359-2c33-ccb12ba6d362'],
+  rel_hdfc_savings: ['Verify nomination with the branch. If none exists, request its legal heir checklist and disclose any will or competing claim.','Account statement, family tree, available heir or will records, consent or indemnity only if applicable','Do not sign for another heir. If anyone objects, pause distribution and seek succession advice. Request written settlement details.','HDFC deceased claim pack (PDF)','https://www.hdfcbank.com/content/bbp/repositories/723fb80a-2dde-42a3-9793-7ae1be57c87f/?path=%2FFooter%2FResource%2FForms+Centre%2FContent%2FDetail+Page%2FForms+Center+-personal%2FDecease-Claim-Settlement-Format.pdf'],
+  rel_zerodha_demat: ['Confirm the depository, holding pattern and nominee with Zerodha. Request its matching transmission form.','Demat ID, transmission request, PAN, receiving demat client master report','Correct name or account mismatches with the participant and compare credited holdings with the last statement.','Zerodha forms and resources','https://zerodha.com/resources/'],
+  rel_mutual_funds: ['Identify the registrar on the folio statement. Confirm the holding pattern before using T3 for a sole or last surviving holder.','Folio numbers, applicable transmission form, PAN, KYC, bank proof and any signature attestation requested','Confirm units in the updated statement. Handle SIP instructions separately.','AMFI transmission T3 (PDF)','https://www.amfiindia.com/Themes/Theme1/downloads/T3_TransmissionRequestFormforNomineeLegalHeir.pdf'],
+  rel_sip_recurring: ['List upcoming debits. Notify each fund and ask the bank about the associated mandate.','Folio, scheme, SIP reference, mandate number and next debit date','Check whether one mandate serves several payments. Obtain cancellation references and check the next statement.','CAMS cancellation guidance for serviced funds','https://www.camsonline.com/Investors/Service-requests/Service-Request-Forms/SIP-STP-SWP-Cancellation-request'],
+  rel_icici_creditcard: ['Notify the card issuer, request a block and report unfamiliar transactions.','Last four digits, recent statement and disputed transaction dates','Request an itemized balance, fee review and written clarification of liability before agreeing to payment. Keep closure proof.','ICICI Bank support','https://www.icici.bank.in/customer-care'],
+  rel_digital_subs: ['List recurring merchants including Prime and CultFit. Contact each billing provider through its official help centre.','Receipts, subscription references, renewal dates and proof of authority if requested','Check app store billing separately. Save cancellation emails and check for repeat charges.','Netflix deceased member help','https://help.netflix.com/en/node/110165'],
+  rel_star_health: ['Ask Star Health about pending reimbursements and continuing cover for surviving members.','Policy schedule, hospital bills, discharge summary, claim form','Confirm deadlines and obtain updated coverage and claim decisions.','Star Health claims','https://www.starhealth.in/claims/'],
+  rel_sbi_ppf: ['Contact the PPF servicing branch to verify nomination and current forms.','PPF passbook, claimant details, payout proof and applicable claim form','Confirm the current version before signing and obtain the closing statement.','SBI PPF claim form (PDF)','https://onlinesbi.sbi.bank.in/sbi/downloads/PPF/FORM-G_%28PPF%20DECEASED%20CLAIM%29.pdf']
+};
+
+export function Guide({task}:{task:WorkflowAction}) {
+  const [start,docs,finish,label,url] = routes[task.relationshipId] || ['Contact the provider through the latest statement.','Account reference and provider checklist','Request a written outcome and check the final statement.','',''];
+  const materials = ['Death certificate and copies in the format requested','Claimant ID, address and evidence of authority',...docs.split(', ')];
+  const steps = [start,'Confirm the eligible signer, deadlines and current document list. Submit through the provider’s official channel and keep a dated receipt.',finish];
+  const dispute = 'List each conflicting name, date or claim. Send supporting records to the provider for written review. Pause disputed transfers. If unresolved, escalate to its grievance officer with the reference and dates. Seek independent legal help for competing rights.';
+  const letter = 'Dear claims team, I am writing about [name], who died on [date]. My relationship is [relationship]. The reference ends in [last four]. Please confirm the authorized claimant, applicable forms, deadlines and secure submission method. Please review [discrepancy] against [evidence] and provide a written response and tracking number. Thank you, [name and contact].';
+  const pack = [task.institution,task.title,...steps.map((s,i)=> (i+1)+'. '+s),label,url,...materials.map(d=>'[ ] '+d),dispute,'Request letter',letter,'Date | Contact | Receipt | Next follow-up | Outcome'].join('\n\n');
+  return <section className="guide space-y-4 text-sm leading-relaxed">
+    <h3 className="text-lg font-semibold text-teal-950">Family action plan</h3>
+    <ol className="list-decimal pl-5 space-y-2">{steps.map(s=><li key={s}>{s}</li>)}</ol>
+    <details open={task.approvalStatus==='DISPUTED'} className="rounded-xl bg-amber-50 p-4 text-amber-950">
+      <summary className="font-semibold cursor-pointer">Conflicting records or competing claims?</summary>{dispute}
+    </details>
+    <h4 className="font-semibold">What to gather · confirm with the provider</h4>
+    {materials.map(d=><label key={d} className="flex gap-2 items-start"><input type="checkbox" className="mt-1 accent-teal-700"/>{d}</label>)}
+    {url && <a href={url} target="_blank" rel="noopener noreferrer" className="block text-teal-800 underline font-semibold">{label} ↗</a>}
+    <details><summary className="cursor-pointer font-semibold">Sample request letter</summary>{letter}</details>
+    <a download={task.id+'-family-plan.txt'} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(pack)} className="inline-block rounded-xl bg-teal-800 text-white px-4 py-3">Download plan, blank checklist & letter</a>
+    <p className="text-xs text-slate-600">Demo only. Checkmarks reset when switching tasks. Never share passwords or OTPs. No claims are sent here.</p>
+  </section>
+}

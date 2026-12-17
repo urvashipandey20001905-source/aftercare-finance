@@ -31,9 +31,9 @@ export function calculateReadinessScore(
         id: `bs_nominee_${item.id}`,
         severity: 'CRITICAL',
         title: `Unconfirmed Nominee: ${item.institution}`,
-        description: `${item.productName} does not have a verified nominee on record. In post-life settlement, this forces the family to obtain a Succession Certificate or Court Probate.`,
+        description: `${item.productName} does not have a verified nominee on record. Ask the provider which heir documents apply if no nominee is recorded.`,
         relatedRelationshipId: item.id,
-        fixAction: `Update nominee details directly at ${item.institution} and upload confirmation slip.`,
+        fixAction: `Update nominee details directly at ${item.institution} and keep written confirmation.`,
       });
     }
   });
@@ -76,7 +76,7 @@ export function calculateReadinessScore(
       id: 'bs_recurring_frozen',
       severity: 'WARNING',
       title: 'Auto-Debit Risk on Deceased Account Freeze',
-      description: `${dependentDebits.length} recurring mandates (Loan EMIs or SIPs) debit from primary savings accounts. When the bank freezes the account upon death notice, NACH bounce penalties occur.`,
+      description: `${dependentDebits.length} recurring mandates (Loan EMIs or SIPs) debit from primary savings accounts. When the bank freezes the account upon death notice, payments may fail.`,
       fixAction: 'Maintain a secondary joint operational mandate or record explicit cancellation protocol.',
     });
   }

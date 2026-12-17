@@ -80,3 +80,30 @@ main, [role=log] > div:last-child { animation:enter .28s ease-out }
 @media(prefers-reduced-motion:reduce) {
  *,*::before,*::after { animation:none!important; transition:none!important }
 }
+
+.valley { object-fit:cover; object-position:center; width:50%; mask-image:linear-gradient(90deg,transparent,#000 19%) }
+@media(max-width:1050px){
+ .hero { padding:32px 24px clamp(240px,58vw,480px) }
+ .valley { width:100%; height:clamp(230px,57vw,470px); mask-image:linear-gradient(transparent,#000 14%) }
+}
+main, .fixed { overflow-wrap:anywhere }
+:is(main,.fixed) :is(.flex,.grid)>* { min-width:0 }
+:is(main,.fixed) button { max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto }
+:is(main,.fixed) button svg { flex-shrink:0 }
+:is(main,.fixed) .flex:has(>button):not(.flex-col):not(.overflow-x-auto) { flex-wrap:wrap }
+:is(main,.fixed) button .truncate { white-space:normal }
+:is(main,.fixed) :is([class*="from-slate-9"],[class*="from-slate-8"],[class*="bg-slate-9"],[class^="bg-slate-8"],[class*=" bg-slate-8"],pre,.nodes>div,.nodes>div[aria-pressed=true]) {
+ background:#e4f4ef; border-color:#bbded4; color:#134e4a; box-shadow:none
+}
+:is([class*="from-slate-9"],[class*="from-slate-8"],[class*="bg-slate-9"],pre,.nodes) :is(.text-white,[class*="text-slate-1"],[class*="text-slate-2"],[class*="text-slate-3"],[class*="text-slate-4"],[class*="text-emerald-4"],[class*="text-amber-3"],[class*="text-rose-4"],[class*="text-blue-4"],[class*="text-purple-4"]) { color:#165951 }
+main .nodes>div { background:white }
+main .nodes>div[aria-pressed=true], main button.bg-slate-900 { background:#c3ebe0; border-color:#08766b; color:#094942 }
+main .nodes .text-rose-400 { color:#a33938 }
+main .nodes .border-slate-800 { border-color:#daeae5 }
+.fixed[class*="bg-slate-9"] { background:#103c3980 }
+@media print {
+ body:has(.printPlan) :is(header,main,footer,.print-hidden) { display:none }
+ .printPlan { position:static; overflow:visible; background:white!important; padding:0 }
+ .printPlan a[download] { display:none }
+ .printPlan a[target]:after { content:" " attr(href) }
+}

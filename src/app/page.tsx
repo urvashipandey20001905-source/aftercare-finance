@@ -41,41 +41,10 @@ export default function HomePage() {
   // Compute live deterministic readiness score based on relationships
   const readinessAssessment = calculateReadinessScore(relationships, true);
 
-  // Handle blind-spot resolution (e.g. user updates unconfirmed nominee)
-  const handleFixBlindSpot = (blindSpotId: string) => {
-    if (blindSpotId.includes('hdfc_savings')) {
-      // Fix HDFC Bank Nominee
-      setRelationships((prev) =>
-        prev.map((r) =>
-          r.id === 'rel_hdfc_savings'
-            ? {
-                ...r,
-                nomineeName: 'Rohit Sharma',
-                nomineeRelationship: 'Son',
-                nomineeConfirmed: true,
-                status: 'VERIFIED',
-              }
-            : r
-        )
-      );
-    } else {
-      // General fix: mark first unconfirmed relationship as verified with spouse
-      setRelationships((prev) =>
-        prev.map((r) =>
-          !r.nomineeConfirmed && r.category !== 'loan' && r.category !== 'recurring'
-            ? {
-                ...r,
-                nomineeName: 'Sunita Sharma',
-                nomineeRelationship: 'Spouse',
-                nomineeConfirmed: true,
-                status: 'VERIFIED',
-              }
-            : r
-        )
-      );
-    }
+  const [reviewed, setReviewed] = useState<string[]>([]);
+  const handleFixBlindSpot = (id:string) => {
+    setReviewed(prev=>[...prev,id]);
   };
-
   const handleAddRelationship = (newRel: FinancialRelationship) => {
     setRelationships((prev) => [newRel, ...prev]);
   };
@@ -172,9 +141,10 @@ export default function HomePage() {
               </p>
             </div>
 
+            {reviewed.length>0 && <button className="text-teal-800 underline" onClick={()=>setReviewed([])}>Show {reviewed.length} reviewed alerts again</button>}
             <ContinuityHub
               relationships={relationships}
-              assessment={readinessAssessment}
+              assessment={{...readinessAssessment,blindSpots:readinessAssessment.blindSpots.filter(b=>!reviewed.includes(b.id))}}
               onFixBlindSpot={handleFixBlindSpot}
               onAddRelationship={handleAddRelationship}
             />

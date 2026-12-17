@@ -152,7 +152,7 @@ export const ReadinessCard: React.FC<ReadinessCardProps> = ({
             </h3>
           </div>
           <span className="text-xs text-slate-400">
-            Fixing blind spots raises your readiness score and protects family continuity.
+            Reviewing an alert hides it for this session. Only your provider can confirm a change.
           </span>
         </div>
 
@@ -160,7 +160,7 @@ export const ReadinessCard: React.FC<ReadinessCardProps> = ({
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex items-center gap-3">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             <span className="text-xs font-medium">
-              Zero blind spots detected! All financial relationships have confirmed nominees, documents, and risk mitigations.
+              No remaining alerts to review.
             </span>
           </div>
         ) : (
@@ -186,6 +186,11 @@ export const ReadinessCard: React.FC<ReadinessCardProps> = ({
                     <p className="text-[11px] font-medium text-slate-500 mt-1">
                       <span className="font-semibold text-slate-700">Action:</span> {bs.fixAction}
                     </p>
+                    <details className="text-sm mt-3">
+                      <summary className="cursor-pointer font-semibold">Resolution steps</summary>
+                      <p className="my-2">{bs.id.includes('nominee') ? 'While planning, ask the provider for its nomination form. Check spelling, relationship and shares, submit through its secure channel and retain the updated record. After a death, use the claim procedure instead.' : bs.id.includes('recurring') ? 'List payment dates, amounts and mandate IDs. Separate essential EMIs from optional subscriptions. Ask the lender about alternate payments before changing mandates. Keep confirmation and check the next statement.' : 'Gather the agreement, confirm coverage or contact permissions with the provider and keep its written response.'}</p>
+                      For a death claim, open Family and select the provider for forms and a printable plan.
+                    </details>
                   </div>
                 </div>
 
@@ -193,7 +198,7 @@ export const ReadinessCard: React.FC<ReadinessCardProps> = ({
                   onClick={() => onFixBlindSpot(bs.id)}
                   className="self-end sm:self-center shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5"
                 >
-                  <span>Resolve Now</span>
+                  <span>Mark reviewed</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Guide } from './Guide';
 import React, { useState } from 'react';
 import { AfterCareCase, WorkflowAction, PriorityLevel } from '../../lib/types';
 import {
@@ -29,9 +30,7 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
   onRejectWorkflow,
   onPreviewForm,
 }) => {
-  const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowAction | null>(
-    afterCareCase.workflows.find((w) => w.priority === 'DO_FIRST') || afterCareCase.workflows[0] || null
-  );
+  const [selectedId,select] = useState("");
   const [activeBucket, setActiveBucket] = useState<PriorityLevel | 'ALL'>('ALL');
 
   const { caseId, deceasedName, safetyWindowRemainingHours, safetyWindowActive, workflows } =
@@ -47,6 +46,7 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
     return w.priority === activeBucket;
   });
 
+  const selectedWorkflow = displayedWorkflows.find(w=>w.id===selectedId) || displayedWorkflows[0];
   return (
     <div className="space-y-6">
       {/* Low Cognitive Load Header */}
@@ -181,7 +181,7 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
               return (
                 <div
                   key={wf.id}
-                  onClick={() => setSelectedWorkflow(wf)}
+                  role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter") e.currentTarget.click()}} onClick={() => {select(wf.id); if(innerWidth<1024) document.getElementById("plan")?.scrollIntoView()}}
                   className={`p-4 rounded-xl border cursor-pointer transition-all bg-white ${
                     isSelected
                       ? 'border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
@@ -210,7 +210,7 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
                             : 'text-amber-600'
                         }`}
                       >
-                        {wf.approvalStatus === 'APPROVED' ? 'Family Approved' : 'Awaiting Authorization'}
+                        {wf.approvalStatus === 'APPROVED' ? 'Family Approved' : wf.approvalStatus==='DISPUTED' ? 'Review requested' : 'Awaiting Authorization'}
                       </span>
                     </span>
                     <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -222,7 +222,7 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
         </div>
 
         {/* Right Column: Human-in-the-Loop Approval & Explainer Drawer */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-between space-y-6">
+        <div id="plan" className="scroll-mt-24 lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col justify-between space-y-6">
           {selectedWorkflow ? (
             <div className="space-y-6">
               {/* Task Header */}
@@ -249,57 +249,7 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
                 </p>
               </div>
 
-              {/* Family Explainer Agent Box (Empathetic plain language) */}
-              <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
-                  <UserCheck className="w-4 h-4 text-emerald-700" />
-                  <span>Family Explainer Agent: What this means for you</span>
-                </div>
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  {selectedWorkflow.familyExplanation}
-                </p>
-              </div>
-
-              {/* Required Documents Checklist */}
-              <div>
-                <h4 className="text-xs font-bold text-slate-800 mb-2.5 flex items-center gap-1.5">
-                  <FileCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Required Documents Checklist</span>
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {selectedWorkflow.requiredDocuments.map((doc, idx) => (
-                    <div
-                      key={idx}
-                      className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 flex items-start gap-2"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
-                      <span>{doc}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Grounded Institutional RAG Citations */}
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-                <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-indigo-600" />
-                  Authoritative RAG Grounding & Sources
-                </span>
-                <p className="text-slate-500 text-[11px]">
-                  Legal Framework: <span className="text-slate-800 font-semibold">{selectedWorkflow.legalStatus}</span>
-                </p>
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                  {selectedWorkflow.sources.map((src, i) => (
-                    <span
-                      key={i}
-                      className="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-md font-mono text-slate-600"
-                    >
-                      {src}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
+              <Guide key={selectedWorkflow.id} task={selectedWorkflow}/>
               {/* Human-in-the-Loop Guardrail Notice */}
               <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
@@ -321,17 +271,15 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
           {/* Action Footer Buttons */}
           {selectedWorkflow && (
             <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="text-[11px] text-slate-500">
-                Authorized Claimant: <span className="font-semibold text-slate-800">Sunita Sharma (Spouse)</span>
-              </div>
+              
 
-              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
                 <button
                   onClick={() => onPreviewForm(selectedWorkflow)}
                   className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
                 >
                   <FileText className="w-4 h-4 text-emerald-600" />
-                  <span>Inspect Form</span>
+                  <span>Print plan</span>
                 </button>
 
                 <button
@@ -339,11 +287,11 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
                   className="flex-1 sm:flex-none px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
                 >
                   <XCircle className="w-4 h-4 text-slate-400" />
-                  <span>Request Revision</span>
+                  <span>Flag dispute</span>
                 </button>
 
                 <button
-                  onClick={() => onApproveWorkflow(selectedWorkflow.id)}
+                  onClick={() => {if(selectedWorkflow.approvalStatus!=="DISPUTED" || window.confirm("Has the dispute been resolved in writing? Continue only to simulate approval.")) onApproveWorkflow(selectedWorkflow.id)}}
                   disabled={selectedWorkflow.approvalStatus === 'APPROVED'}
                   className={`flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 ${
                     selectedWorkflow.approvalStatus === 'APPROVED'
@@ -354,12 +302,12 @@ export const FamilyDashboard: React.FC<FamilyDashboardProps> = ({
                   {selectedWorkflow.approvalStatus === 'APPROVED' ? (
                     <>
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      <span>Authorized for Institution</span>
+                      <span>Demo approved</span>
                     </>
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Authorize & Generate Dispatch</span>
+                      <span>Simulate approval</span>
                     </>
                   )}
                 </button>
