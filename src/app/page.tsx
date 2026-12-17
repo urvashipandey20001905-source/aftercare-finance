@@ -36,6 +36,8 @@ export default function HomePage() {
   );
   const [afterCareCase, setAfterCareCase] = useState<AfterCareCase>(INITIAL_CASE);
 
+  React.useEffect(() => { window.scrollTo(0, 0); }, [activeTab]);
+
   // Compute live deterministic readiness score based on relationships
   const readinessAssessment = calculateReadinessScore(relationships, true);
 
@@ -146,10 +148,10 @@ export default function HomePage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main key={activeTab} className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Tab 0: Landing & Overview */}
         {activeTab === 'landing' && (
-          <LandingView
+          <LandingView score={readinessAssessment.overallScore} count={relationships.length} gaps={readinessAssessment.blindSpots.length}
             onEnterPlatform={(tab) => setActiveTab(tab || 'phaseA')}
             onOpenSimulator={() => setIsSimulatorOpen(true)}
           />
@@ -160,13 +162,13 @@ export default function HomePage() {
           <div className="space-y-6 animate-fadeIn">
             <div className="border-b border-slate-200 pb-4">
               <span className="text-xs uppercase font-bold tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                Phase A — While User is Alive
+                Planning ahead
               </span>
               <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
-                Financial Continuity Preparation Hub
+                Readiness dashboard
               </h1>
               <p className="text-xs text-slate-500 mt-1">
-                Organize your financial ecosystem, detect potential blind spots, and empower your family with a clear, verified roadmap.
+                Check your records and resolve missing details to improve your readiness score.
               </p>
             </div>
 
@@ -184,13 +186,13 @@ export default function HomePage() {
           <div className="space-y-6 animate-fadeIn">
             <div className="border-b border-slate-200 pb-4">
               <span className="text-xs uppercase font-bold tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
-                Neo4j Graph Theory Modeling
+                Accounts & policies
               </span>
               <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
-                Person-Centric Financial Relationship Graph
+                Financial map
               </h1>
               <p className="text-xs text-slate-500 mt-1">
-                Visualizes cross-institutional connections, nominee allocations, and dependent recurring payment mandates.
+                Select a record to review nominees, recurring payments and linked accounts.
               </p>
             </div>
 
@@ -213,10 +215,10 @@ export default function HomePage() {
           <div className="space-y-6 animate-fadeIn">
             <div className="border-b border-slate-200 pb-4">
               <span className="text-xs uppercase font-bold tracking-wider text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
-                Phase B — Post-Life Orchestration
+                Claims & next steps
               </span>
               <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
-                Family Financial Triage Dashboard
+                Family dashboard
               </h1>
               <p className="text-xs text-slate-500 mt-1">
                 Low cognitive-load orchestration dividing fragmented financial claims into clear, prioritized, human-authorized steps.
@@ -287,10 +289,10 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200/80 py-6 mt-12 text-center text-xs text-slate-500 space-y-1">
         <p className="font-semibold text-slate-700">
-          AfterCare Finance — An Agentic AI, RAG & Graph-Based Financial Continuity Platform
+          AfterCare Finance · Interactive demonstration
         </p>
         <p className="text-[11px] text-slate-400">
-          Privacy-First Architecture: Zero banking passwords, UPI PINs, or raw secrets collected. AI Recommends • Rules Enforce • Humans Authorize • Institutions Execute.
+          Use sample data only. Never enter passwords, PINs or personal banking details.
         </p>
       </footer>
 

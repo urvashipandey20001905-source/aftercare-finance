@@ -37,7 +37,7 @@ export const RagAssistantView: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'chat' | 'library'>('chat');
   const [query, setQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [expandedThoughtId, setExpandedThoughtId] = useState<string | null>('msg_default_2');
+  const [expandedThoughtId, setExpandedThoughtId] = useState<string | null>(null);
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
@@ -76,7 +76,7 @@ export const RagAssistantView: React.FC = () => {
 
   const handleSendMessage = (textToSend?: string) => {
     const messageText = textToSend || query;
-    if (!messageText.trim()) return;
+    if (isTyping || !messageText.trim()) return;
 
     const userMsg: ChatMessage = {
       id: `msg_${Date.now()}_u`,
@@ -122,9 +122,14 @@ export const RagAssistantView: React.FC = () => {
 
       setChatMessages((prev) => [...prev, agentMsg]);
       setIsTyping(false);
-      setExpandedThoughtId(agentMsg.id);
+      setExpandedThoughtId(null);
     }, 900);
   };
+
+  const log = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (log.current && chatMessages.length > 2) log.current.scrollTop = log.current.scrollHeight;
+  }, [chatMessages, isTyping, activeSubTab]);
 
   const sampleQuestions = [
     'What documents are required for LIC death claim with nominee?',
@@ -147,14 +152,14 @@ export const RagAssistantView: React.FC = () => {
           <div className="flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-teal-600" />
             <h2 className="text-lg font-bold text-slate-900">
-              RAG Regulatory & Statutory Assistant
+              Claims assistant
             </h2>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
-              Zero Hallucinations
+              Demo
             </span>
           </div>
           <p className="text-xs text-slate-500 max-w-2xl mt-1">
-            Grounded directly against official circulars published by RBI, IRDAI, SEBI, AMFI, and Ministry of Finance.
+            Answers use a sample document library. Verify guidance with your institution.
           </p>
         </div>
 
@@ -168,7 +173,7 @@ export const RagAssistantView: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Live RAG Chat
+            Chat
           </button>
           <button
             onClick={() => setActiveSubTab('library')}
@@ -178,16 +183,16 @@ export const RagAssistantView: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Statutory Library ({OFFICIAL_KNOWLEDGE_BASE.length})
+            Sources ({OFFICIAL_KNOWLEDGE_BASE.length})
           </button>
         </div>
       </div>
 
       {/* SubTab 1: Live RAG Chat with Agent Thought Stream */}
       {activeSubTab === 'chat' && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[650px]">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[clamp(400px,68dvh,780px)]">
           {/* Chat Messages Log */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-5 bg-slate-50/50">
+          <div ref={log} role="log" aria-label="Conversation" className="flex-1 p-3 sm:p-6 overflow-y-auto space-y-5 bg-slate-50/50">
             {chatMessages.map((msg) => {
               const isUser = msg.sender === 'user';
               const isThoughtOpen = expandedThoughtId === msg.id;
@@ -207,11 +212,11 @@ export const RagAssistantView: React.FC = () => {
                   </div>
 
                   {/* Bubble */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0 break-words">
                     <div
-                      className={`p-4 rounded-2xl text-xs leading-relaxed shadow-sm ${
+                      className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm ${
                         isUser
-                          ? 'bg-slate-900 text-white rounded-tr-none'
+                          ? 'bg-teal-800 text-white rounded-tr-none'
                           : 'bg-white text-slate-900 border border-slate-200 rounded-tl-none space-y-2'
                       }`}
                     >
@@ -280,9 +285,9 @@ export const RagAssistantView: React.FC = () => {
           {/* Quick Suggestion Chips */}
           <div className="px-6 py-2 bg-slate-50 border-t border-slate-200 flex items-center gap-1.5 overflow-x-auto text-[11px]">
             <span className="text-slate-400 font-semibold shrink-0">Try:</span>
-            {sampleQuestions.slice(0, 3).map((sq, idx) => (
+            {sampleQuestions.map((sq, idx) => (
               <button
-                key={idx}
+                key={idx} title={sq} disabled={isTyping}
                 onClick={() => handleSendMessage(sq)}
                 className="shrink-0 bg-white border border-slate-200 hover:border-teal-500 hover:text-teal-700 px-2.5 py-1 rounded-lg text-slate-600 transition-all truncate max-w-[280px]"
               >
@@ -298,14 +303,14 @@ export const RagAssistantView: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-              placeholder="Ask about RBI account settlement, LIC death claims, SEBI Form T3, or credit card debt..."
-              className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all bg-slate-50"
+              aria-label="Question" placeholder="Ask about a claim…"
+              className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all bg-slate-50"
             />
             <button
-              onClick={() => handleSendMessage()}
+              disabled={isTyping || !query.trim()} aria-label="Send question" onClick={() => handleSendMessage()}
               className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5 shrink-0"
             >
-              <span>Ask Agent</span>
+              <span className="hidden sm:inline">Send</span>
               <Send className="w-3.5 h-3.5" />
             </button>
           </div>

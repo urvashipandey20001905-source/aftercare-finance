@@ -23,13 +23,6 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
 
   const selectedRel = relationships.find((r) => r.id === selectedNodeId);
 
-  // Group items by category for visual radial distribution
-  const banks = filteredRelationships.filter((r) => r.category === 'bank');
-  const insurances = filteredRelationships.filter((r) => r.category === 'insurance');
-  const investments = filteredRelationships.filter((r) => r.category === 'investment');
-  const loans = filteredRelationships.filter((r) => r.category === 'loan');
-  const recurring = filteredRelationships.filter((r) => r.category === 'recurring');
-
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
       {/* Header & Controls */}
@@ -38,14 +31,14 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
           <div className="flex items-center gap-2">
             <GitFork className="w-5 h-5 text-indigo-600" />
             <h2 className="text-base font-bold text-slate-900">
-              Financial Relationship Graph
+              Relationships
             </h2>
             <span className="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2 py-0.5 rounded-full border border-indigo-200">
-              Graph Entity Modeling
+              {filteredRelationships.length} of {relationships.length}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Models person-centric connections: Assets, Liabilities, Nominees, and Cross-Entity Dependencies (EMIs & SIPs).
+            Filter by type to narrow the map.
           </p>
         </div>
 
@@ -54,7 +47,11 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
           {['all', 'bank', 'insurance', 'investment', 'loan', 'recurring'].map((cat) => (
             <button
               key={cat}
-              onClick={() => setCategoryFilter(cat)}
+              aria-pressed={categoryFilter === cat}
+              onClick={() => {
+                setCategoryFilter(cat);
+                setSelectedNodeId(relationships.find(r => cat === "all" || r.category === cat)?.id ?? null);
+              }}
               className={`px-2.5 py-1 rounded-lg capitalize font-medium transition-all ${
                 categoryFilter === cat
                   ? 'bg-slate-900 text-white font-semibold shadow-sm'
@@ -92,12 +89,12 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
               </div>
             </div>
             <span className="text-xs font-semibold text-slate-300 mt-1.5">
-              {personName} (Core Root)
+              {personName}
             </span>
           </div>
 
           {/* Radial Categories Distribution */}
-          <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 z-10">
+          <div className="nodes w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 z-10">
             {filteredRelationships.map((rel) => {
               const isSelected = selectedNodeId === rel.id;
               let borderBadge = 'border-blue-500/40 text-blue-400 bg-blue-500/10';
@@ -118,9 +115,10 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
               }
 
               return (
-                <div
+                <div role="button" tabIndex={0} aria-pressed={isSelected}
+                  onKeyDown={e=>{if(e.key==="Enter" || e.key===" ") { e.preventDefault(); e.currentTarget.click(); }}}
                   key={rel.id}
-                  onClick={() => setSelectedNodeId(rel.id)}
+                  onClick={() => {setSelectedNodeId(rel.id); if(window.innerWidth<1024) document.getElementById("details")?.scrollIntoView();}}
                   className={`p-3 rounded-xl cursor-pointer transition-all border backdrop-blur-md ${
                     isSelected
                       ? 'bg-slate-800/90 border-emerald-400 ring-2 ring-emerald-500/30 scale-[1.02] shadow-lg shadow-black/40'
@@ -148,7 +146,7 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
 
                   {rel.linkedAccountId && (
                     <div className="mt-1 flex items-center gap-1 text-[10px] text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                      <span className="font-semibold">Linked:</span> SBI Savings
+                      <span className="font-semibold">Linked:</span> {relationships.find(r=>r.id===rel.linkedAccountId)?.productName || "Account"}
                     </div>
                   )}
                 </div>
@@ -156,7 +154,7 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
             })}
           </div>
 
-          <div className="mt-6 z-10 flex items-center gap-4 text-xs text-slate-400">
+          <div className="mt-6 z-10 flex flex-wrap justify-center items-center gap-4 text-xs text-slate-400">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> Bank
             </span>
@@ -175,8 +173,8 @@ export const FinancialGraphView: React.FC<FinancialGraphViewProps> = ({
           </div>
         </div>
 
-        {/* Selected Entity Inspector Drawer */}
-        <div className="p-6 bg-slate-50 flex flex-col justify-between space-y-6">
+        {/* Selected Record details Drawer */}
+        <div id="details" className="scroll-mt-24 p-6 bg-slate-50 flex flex-col justify-between space-y-6">
           {selectedRel ? (
             <div className="space-y-5">
               <div>

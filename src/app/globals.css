@@ -38,3 +38,45 @@ body {
 .animate-pulse-subtle {
   animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+body, body > .min-h-screen { background:#f6f8f7 }
+.navlink { padding:10px 12px; align-items:center; gap:6px; border-radius:10px; font-size:14px; font-weight:600; color:#46565d }
+.navlink:hover,.navlink[aria-current],.navlink[aria-expanded=true] { background:#e4f3ef; color:#075e56 }
+.hero { position:relative; overflow:hidden; border-radius:28px; background:#e7f3ee; padding:clamp(32px,5vw,72px); color:#103c39 }
+.hero h1 { margin:24px 0 18px; font:normal clamp(44px,5.2vw,74px)/1.04 Georgia,serif; letter-spacing:-.055em }
+.hero em { color:#08766b }
+.valley { position:absolute; right:0; bottom:0; height:100%; width:58%; mask-image:linear-gradient(90deg,transparent,#000 48%) }
+.shortcut { background:white; padding:24px; border:1px solid #dce6e3; border-radius:20px; text-align:left; color:#52636b; font-size:14px; line-height:1.6 }
+.shortcut:hover { transform:translateY(-4px); border-color:#75afa7; box-shadow:0 12px 30px #154f4410 }
+main .bg-white.shadow-sm { box-shadow:0 5px 18px #18352e08; border-color:#dde6e4 }
+main h1.text-2xl { font-size:clamp(26px,3vw,38px); letter-spacing:-.04em; line-height:1.2; color:#103c39 }
+main h1 + p.text-xs, main .text-xs { font-size:13px; line-height:1.5 }
+main :is(.text-\[10px\],.text-\[11px\]) { font-size:12px; line-height:1.45 }
+main input,main select,main .grid>* { min-width:0 }
+.nodes { position:relative }
+.nodes:before { content:''; position:absolute; bottom:100%; left:50%; height:32px; border-left:1px solid #79bfb6 }
+.nodes > div { position:relative; box-shadow:0 0 0 1px #ffffff12 }
+.nodes > div:before { content:''; position:absolute; height:13px; left:50%; bottom:100%; border-left:1px solid #79bfb6 }
+.nodes > div[aria-pressed=true] { background:#113c40 }
+@media(min-width:1024px){
+ .nodes:after { content:''; position:absolute; top:-13px; left:16%; width:68%; border-top:1px solid #79bfb6 }
+}
+button { transition:background-color .2s,transform .2s,box-shadow .2s,border-color .2s }
+button:active { transform:scale(.98) }
+button:disabled { opacity:.6; cursor:default }
+:focus-visible { outline:3px solid #219e92; outline-offset:2px }
+@keyframes enter { from { opacity:.3; transform:translateY(6px) } }
+main, [role=log] > div:last-child { animation:enter .28s ease-out }
+@media(max-width:900px) {
+ .hero { padding:32px 24px 240px }
+ .valley { width:100%; height:255px; mask-image:linear-gradient(transparent,#000 35%) }
+ .hero h1 { font-size:clamp(36px,8.6vw,56px) }
+ main { overflow-wrap:anywhere }
+ main input,main select { max-width:100% }
+ main .flex.justify-between:not(.flex-col) { flex-wrap:wrap; gap:8px }
+ main .flex.items-center > h2 { min-width:0 }
+ main .overflow-x-auto { max-width:100% }
+}
+@media(prefers-reduced-motion:reduce) {
+ *,*::before,*::after { animation:none!important; transition:none!important }
+}
